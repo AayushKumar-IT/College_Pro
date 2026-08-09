@@ -1,0 +1,49 @@
+<div class="complaints-container">
+  <app-navbar></app-navbar>
+  
+  <div class="content">
+    <div class="header">
+      <h2>📋 Complaints</h2>
+      <button class="btn-primary" routerLink="/complaints/new" *ngIf="isStudent()">
+        + New Complaint
+      </button>
+    </div>
+    
+    <div *ngIf="loading" class="loading">
+      Loading complaints...
+    </div>
+    
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+    </div>
+    
+    <div *ngIf="!loading && complaints.length === 0" class="empty-state">
+      <p>No complaints found</p>
+      <p *ngIf="isStudent()">Click "New Complaint" to raise your first issue</p>
+    </div>
+    
+    <div class="complaints-list">
+      <div class="complaint-card" *ngFor="let complaint of complaints" [routerLink]="['/complaints', complaint.id]">
+        <div class="complaint-header">
+          <div class="complaint-title">
+            <h3>{{ complaint.subject }}</h3>
+            <span class="category-badge">{{ complaint.category }}</span>
+          </div>
+          <div class="complaint-meta">
+            <span class="status-badge" [class]="getStatusClass(complaint.status)">
+              {{ complaint.status }}
+            </span>
+            <span class="priority-badge" [class]="getPriorityClass(complaint.priority)">
+              {{ complaint.priority }}
+            </span>
+          </div>
+        </div>
+        <p class="complaint-description">{{ complaint.description | slice:0:150 }}{{ complaint.description.length > 150 ? '...' : '' }}</p>
+        <div class="complaint-footer">
+          <span class="date">🕐 {{ getTimeAgo(complaint.createdAt || '') }}</span>
+          <span class="complaint-id">ID: #{{ complaint.id }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

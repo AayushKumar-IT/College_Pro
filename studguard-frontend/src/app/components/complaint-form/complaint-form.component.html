@@ -1,0 +1,68 @@
+<div class="complaint-form-container">
+  <app-navbar></app-navbar>
+  
+  <div class="form-content">
+    <div class="form-card">
+      <h2>📝 Raise New Complaint</h2>
+      <p class="subtitle">Submit your issue and track its progress</p>
+      
+      <form [formGroup]="complaintForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="category">Category *</label>
+          <select id="category" formControlName="category">
+            <option value="">Select Category</option>
+            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+          </select>
+          <div *ngIf="complaintForm.get('category')?.invalid && complaintForm.get('category')?.touched" class="error">
+            Category is required
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="department">Department *</label>
+          <select id="department" formControlName="departmentId">
+            <option value="">Select Department</option>
+            <option *ngFor="let dept of departments" [value]="dept.id">{{ dept.name }}</option>
+          </select>
+          <div *ngIf="complaintForm.get('departmentId')?.invalid && complaintForm.get('departmentId')?.touched" class="error">
+            Department is required
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="subject">Subject *</label>
+          <input type="text" id="subject" formControlName="subject" placeholder="Brief subject of your complaint">
+          <div *ngIf="complaintForm.get('subject')?.invalid && complaintForm.get('subject')?.touched" class="error">
+            Subject is required (minimum 5 characters)
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="description">Description *</label>
+          <textarea id="description" formControlName="description" rows="5" placeholder="Describe your issue in detail"></textarea>
+          <div *ngIf="complaintForm.get('description')?.invalid && complaintForm.get('description')?.touched" class="error">
+            Description is required (minimum 20 characters)
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="priority">Priority</label>
+          <select id="priority" formControlName="priority">
+            <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
+          </select>
+        </div>
+        
+        <div *ngIf="error" class="error-message">
+          {{ error }}
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" routerLink="/dashboard">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="submitting">
+            {{ submitting ? 'Submitting...' : 'Submit Complaint' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

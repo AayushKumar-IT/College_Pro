@@ -1,0 +1,107 @@
+.admin-dashboard {
+  min-height: 100vh;
+  background: #f5f6fa;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.content h2 {
+  color: #2c3e50;
+  margin-bottom: 30px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.stat-card h3 {
+  margin: 0;
+  font-size: 28px;
+  color: #2c3e50;
+}
+
+.stat-card p {
+  margin: 5px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.stat-card.pending { border-top: 4px solid #f39c12; }
+.stat-card.assigned { border-top: 4px solid #9b59b6; }
+.stat-card.in-progress { border-top: 4px solid #e67e22; }
+.stat-card.resolved { border-top: 4px solid #2ecc71; }
+.stat-card.rejected { border-top: 4px solid #e74c3c; }
+
+.admin-sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.section {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.section h3 {
+  margin: 0 0 15px 0;
+  color: #2c3e50;
+}
+
+.complaint-item, .college-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.complaint-item:last-child, .college-item:last-child {
+  border-bottom: none;
+}
+
+.status-badge {
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-pending { background: #ffeaa7; color: #d68910; }
+.status-assigned { background: #81ecec; color: #00b894; }
+.status-in-progress { background: #74b9ff; color: #0984e3; }
+.status-resolved { background: #55efc4; color: #00b894; }
+.status-closed { background: #dfe6e9; color: #2d3436; }
+.status-rejected { background: #fab1a0; color: #d63031; }
+
+.college-item strong {
+  color: #2c3e50;
+}
+
+.college-item span {
+  color: #666;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .admin-sections {
+    grid-template-columns: 1fr;
+  }
+}

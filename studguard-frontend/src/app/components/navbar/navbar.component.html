@@ -1,0 +1,37 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <a routerLink="/dashboard">🛡️ StudGuard</a>
+    </div>
+    
+    <button class="nav-toggle" (click)="toggleMenu()">
+      ☰
+    </button>
+    
+    <div class="nav-menu" [class.active]="isMenuOpen">
+      <ul>
+        <li>
+          <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+        </li>
+        
+        <li *ngIf="authService.isStudent()">
+          <a routerLink="/complaints/new" routerLinkActive="active">New Complaint</a>
+        </li>
+        
+        <li>
+          <a routerLink="/complaints" routerLinkActive="active">Complaints</a>
+        </li>
+        
+        <li *ngIf="authService.isCollegeAdmin() || authService.isSuperAdmin()">
+          <a routerLink="/admin" routerLinkActive="active">Admin Panel</a>
+        </li>
+        
+        <li class="nav-user">
+          <span>👤 {{ authService.getUser()?.fullName }}</span>
+          <span class="role-badge">{{ authService.getUser()?.role }}</span>
+          <button class="btn-logout" (click)="logout()">Logout</button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

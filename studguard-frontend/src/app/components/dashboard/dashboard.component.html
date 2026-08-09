@@ -1,0 +1,82 @@
+<div class="dashboard">
+  <app-navbar></app-navbar>
+  
+  <div class="dashboard-content">
+    <div class="welcome-section">
+      <h2>Welcome, {{ user?.fullName }}! 👋</h2>
+      <p class="role-badge">Role: {{ user?.role | titlecase }}</p>
+      <p class="college-info" *ngIf="user?.collegeId">
+        College ID: {{ user?.collegeId }}
+      </p>
+    </div>
+    
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <div class="stat-icon">📊</div>
+        <div class="stat-info">
+          <h3>{{ stats.total }}</h3>
+          <p>Total Complaints</p>
+        </div>
+      </div>
+      
+      <div class="stat-card pending">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-info">
+          <h3>{{ stats.pending }}</h3>
+          <p>Pending</p>
+        </div>
+      </div>
+      
+      <div class="stat-card assigned">
+        <div class="stat-icon">📋</div>
+        <div class="stat-info">
+          <h3>{{ stats.assigned }}</h3>
+          <p>Assigned</p>
+        </div>
+      </div>
+      
+      <div class="stat-card in-progress">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-info">
+          <h3>{{ stats.inProgress }}</h3>
+          <p>In Progress</p>
+        </div>
+      </div>
+      
+      <div class="stat-card resolved">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <h3>{{ stats.resolved }}</h3>
+          <p>Resolved</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="quick-actions" *ngIf="isStudent()">
+      <h3>Quick Actions</h3>
+      <button class="btn-primary" routerLink="/complaints/new">
+        📝 Raise New Complaint
+      </button>
+      <button class="btn-secondary" routerLink="/complaints">
+        📋 View My Complaints
+      </button>
+    </div>
+    
+    <div class="quick-actions" *ngIf="isFaculty()">
+      <h3>Faculty Actions</h3>
+      <button class="btn-primary" routerLink="/complaints">
+        📋 View Assigned Complaints
+      </button>
+    </div>
+    
+    <div class="quick-actions" *ngIf="isAdmin()">
+      <h3>Admin Actions</h3>
+      <button class="btn-primary" routerLink="/admin">
+        ⚙️ Go to Admin Panel
+      </button>
+      <button class="btn-secondary" routerLink="/complaints">
+        📋 View All Complaints
+      </button>
+    </div>
+  </div>
+</div>

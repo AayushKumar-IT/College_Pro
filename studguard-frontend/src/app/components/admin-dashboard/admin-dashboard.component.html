@@ -1,0 +1,55 @@
+<div class="admin-dashboard">
+  <app-navbar></app-navbar>
+  
+  <div class="content">
+    <h2>⚙️ Admin Dashboard</h2>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>{{ stats.total || 0 }}</h3>
+        <p>Total Complaints</p>
+      </div>
+      <div class="stat-card pending">
+        <h3>{{ stats.pending || 0 }}</h3>
+        <p>Pending</p>
+      </div>
+      <div class="stat-card assigned">
+        <h3>{{ stats.assigned || 0 }}</h3>
+        <p>Assigned</p>
+      </div>
+      <div class="stat-card in-progress">
+        <h3>{{ stats.inProgress || 0 }}</h3>
+        <p>In Progress</p>
+      </div>
+      <div class="stat-card resolved">
+        <h3>{{ stats.resolved || 0 }}</h3>
+        <p>Resolved</p>
+      </div>
+      <div class="stat-card rejected">
+        <h3>{{ stats.rejected || 0 }}</h3>
+        <p>Rejected</p>
+      </div>
+    </div>
+    
+    <div class="admin-sections">
+      <div class="section">
+        <h3>Recent Complaints</h3>
+        <div *ngIf="loading">Loading...</div>
+        <div *ngFor="let complaint of complaints | slice:0:5" class="complaint-item">
+          <span>{{ complaint.subject }}</span>
+          <span class="status-badge" [class]="'status-' + complaint.status.toLowerCase()">
+            {{ complaint.status }}
+          </span>
+        </div>
+      </div>
+      
+      <div class="section" *ngIf="isSuperAdmin()">
+        <h3>Registered Colleges</h3>
+        <div *ngFor="let college of colleges" class="college-item">
+          <strong>{{ college.name }}</strong>
+          <span>{{ college.code }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

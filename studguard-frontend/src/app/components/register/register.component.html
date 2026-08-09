@@ -1,0 +1,156 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-header">
+      <h1>🛡️ StudGuard</h1>
+      <p>Create your account</p>
+    </div>
+    
+    <div *ngIf="success" class="success-message">
+      ✅ Registration successful! Redirecting to login...
+    </div>
+    
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">Username *</label>
+        <input 
+          type="text" 
+          id="username" 
+          formControlName="username"
+          placeholder="Choose a username">
+        <div *ngIf="registerForm.get('username')?.invalid && registerForm.get('username')?.touched" class="error">
+          <span *ngIf="registerForm.get('username')?.errors?.['required']">Username is required</span>
+          <span *ngIf="registerForm.get('username')?.errors?.['minlength']">Minimum 3 characters</span>
+          <span *ngIf="registerForm.get('username')?.errors?.['maxlength']">Maximum 20 characters</span>
+          <span *ngIf="registerForm.get('username')?.errors?.['usernameTaken']">Username already taken</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="fullName">Full Name *</label>
+        <input 
+          type="text" 
+          id="fullName" 
+          formControlName="fullName"
+          placeholder="Enter your full name">
+        <div *ngIf="registerForm.get('fullName')?.invalid && registerForm.get('fullName')?.touched" class="error">
+          Full name is required (minimum 2 characters)
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input 
+          type="email" 
+          id="email" 
+          formControlName="email"
+          placeholder="Enter your email">
+        <div *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched" class="error">
+          <span *ngIf="registerForm.get('email')?.errors?.['required']">Email is required</span>
+          <span *ngIf="registerForm.get('email')?.errors?.['email']">Invalid email format</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="role">Role *</label>
+        <select id="role" formControlName="role">
+          <option value="">Select your role</option>
+          <option *ngFor="let role of roles" [value]="role.value">
+            {{ role.label }}
+          </option>
+        </select>
+        <div *ngIf="selectedRole" class="role-description">
+          <small>{{ getRoleDescription(selectedRole) }}</small>
+        </div>
+        <div *ngIf="registerForm.get('role')?.invalid && registerForm.get('role')?.touched" class="error">
+          Role is required
+        </div>
+      </div>
+      
+      <div *ngIf="isCollegeRequired()" class="form-group">
+        <label for="collegeId">College *</label>
+        <select id="collegeId" formControlName="collegeId">
+          <option value="">Select your college</option>
+          <option *ngFor="let college of colleges" [value]="college.id">
+            {{ college.name }} ({{ college.code }})
+          </option>
+        </select>
+        <div *ngIf="registerForm.get('collegeId')?.invalid && registerForm.get('collegeId')?.touched" class="error">
+          College is required
+        </div>
+      </div>
+      
+      <div *ngIf="isDepartmentRequired()" class="form-group">
+        <label for="departmentId">Department *</label>
+        <select id="departmentId" formControlName="departmentId">
+          <option value="">Select your department</option>
+          <option *ngFor="let dept of departments" [value]="dept.id">
+            {{ dept.name }} ({{ dept.code }})
+          </option>
+        </select>
+        <div *ngIf="registerForm.get('departmentId')?.invalid && registerForm.get('departmentId')?.touched" class="error">
+          Department is required
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input 
+          type="tel" 
+          id="phone" 
+          formControlName="phone"
+          placeholder="Enter phone number (10 digits)">
+        <div *ngIf="registerForm.get('phone')?.invalid && registerForm.get('phone')?.touched" class="error">
+          <span *ngIf="registerForm.get('phone')?.errors?.['pattern']">Enter a valid 10-digit phone number</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password *</label>
+        <input 
+          type="password" 
+          id="password" 
+          formControlName="password"
+          placeholder="Create a password">
+        <div *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" class="error">
+          <span *ngIf="registerForm.get('password')?.errors?.['required']">Password is required</span>
+          <span *ngIf="registerForm.get('password')?.errors?.['minlength']">Minimum 6 characters</span>
+        </div>
+        <div *ngIf="registerForm.get('password')?.value" class="password-strength">
+          <div class="strength-bar">
+            <div class="strength-fill" 
+                 [style.width.%]="passwordStrength"
+                 [style.background]="getPasswordStrengthColor()">
+            </div>
+          </div>
+          <span class="strength-label" [style.color]="getPasswordStrengthColor()">
+            {{ getPasswordStrengthLabel() }}
+          </span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password *</label>
+        <input 
+          type="password" 
+          id="confirmPassword" 
+          formControlName="confirmPassword"
+          placeholder="Confirm your password">
+        <div *ngIf="registerForm.errors?.['passwordMismatch'] && registerForm.get('confirmPassword')?.touched" class="error">
+          Passwords do not match
+        </div>
+      </div>
+      
+      <div *ngIf="error" class="error-message">
+        ❌ {{ error }}
+      </div>
+      
+      <button type="submit" [disabled]="submitting || registerForm.invalid">
+        {{ submitting ? 'Creating Account...' : 'Create Account' }}
+      </button>
+    </form>
+    
+    <div class="register-footer">
+      <p>Already have an account? <a routerLink="/login">Login here</a></p>
+    </div>
+  </div>
+</div>

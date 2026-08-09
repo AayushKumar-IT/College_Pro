@@ -1,0 +1,278 @@
+﻿<!-- HERO SECTION -->
+<section class="hero-section">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge"><i class="bi bi-rocket-takeoff-fill"></i> Student Grievance System</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="highlight">StudGuard</span>
+      <span class="title-text">Student Support Platform</span>
+    </h1>
+    <p class="hero-description">
+      A comprehensive digital platform for managing student complaints across multiple colleges. 
+      Streamline issue resolution with transparency and efficiency.
+    </p>
+    
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-number">8+</span>
+        <span class="stat-label">Complaint Categories</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number">Multi</span>
+        <span class="stat-label">College Support</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number">Real-Time</span>
+        <span class="stat-label">Status Tracking</span>
+      </div>
+    </div>
+    
+    <div class="hero-actions">
+      <ng-container *ngIf="!isLoggedIn; else loggedInActions">
+        <a routerLink="/login" class="btn-primary btn-large">
+          <span class="btn-icon"><i class="bi bi-key-fill"></i></span>
+          Get Started
+        </a>
+        <a routerLink="/register" class="btn-secondary btn-large">
+          <span class="btn-icon"><i class="bi bi-pencil-square"></i></span>
+          Create Account
+        </a>
+      </ng-container>
+      <ng-template #loggedInActions>
+        <a routerLink="/dashboard" class="btn-primary btn-large">
+          <span class="btn-icon"><i class="bi bi-bar-chart-fill"></i></span>
+          Go to Dashboard
+        </a>
+        <a routerLink="/complaints/new" class="btn-secondary btn-large" *ngIf="user?.role === 'STUDENT'">
+          <span class="btn-icon"><i class="bi bi-pencil-square"></i></span>
+          Raise Complaint
+        </a>
+      </ng-template>
+    </div>
+    
+    <div class="hero-scroll" (click)="scrollToSection('features')">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow"><i class="bi bi-arrow-down"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section id="features" class="features-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Features</span>
+      <h2>Everything You Need</h2>
+      <p>Complete complaint management solution for educational institutions</p>
+    </div>
+    
+    <div class="features-grid">
+      <div class="feature-card" *ngFor="let feature of features">
+        <div class="feature-icon">{{ feature.icon }}</div>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+        <div class="feature-tag" *ngIf="feature.tag">{{ feature.tag }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES SECTION -->
+<section id="roles" class="roles-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Roles</span>
+      <h2>Who Uses StudGuard</h2>
+      <p>Role-based access for different stakeholders</p>
+    </div>
+    
+    <div class="roles-grid">
+      <div class="role-card student">
+        <div class="role-header">
+          <div class="role-icon"><i class="bi bi-mortarboard-fill"></i></div>
+          <h3>Student</h3>
+        </div>
+        <ul class="role-permissions">
+          <li><i class="bi bi-check-circle-fill"></i> Submit complaints</li>
+          <li><i class="bi bi-check-circle-fill"></i> Upload up to 4 images</li>
+          <li><i class="bi bi-check-circle-fill"></i> Track complaint status</li>
+          <li><i class="bi bi-check-circle-fill"></i> Receive notifications</li>
+          <li><i class="bi bi-check-circle-fill"></i> Give feedback</li>
+        </ul>
+        <div class="role-footer">
+          <span class="role-badge">Default Access</span>
+        </div>
+      </div>
+      
+      <div class="role-card faculty">
+        <div class="role-header">
+          <div class="role-icon"><i class="bi bi-person-badge-fill"></i></div>
+          <h3>Faculty</h3>
+        </div>
+        <ul class="role-permissions">
+          <li><i class="bi bi-check-circle-fill"></i> View assigned complaints</li>
+          <li><i class="bi bi-check-circle-fill"></i> Review complaint details</li>
+          <li><i class="bi bi-check-circle-fill"></i> Update complaint status</li>
+          <li><i class="bi bi-check-circle-fill"></i> Add resolution comments</li>
+          <li><i class="bi bi-check-circle-fill"></i> Receive notifications</li>
+        </ul>
+        <div class="role-footer">
+          <span class="role-badge">Token Required</span>
+        </div>
+      </div>
+      
+      <div class="role-card admin">
+        <div class="role-header">
+          <div class="role-icon"><i class="bi bi-gear-fill"></i></div>
+          <h3>Admin</h3>
+        </div>
+        <ul class="role-permissions">
+          <li><i class="bi bi-check-circle-fill"></i> Manage all complaints</li>
+          <li><i class="bi bi-check-circle-fill"></i> Assign complaints to faculty</li>
+          <li><i class="bi bi-check-circle-fill"></i> View complaint analytics</li>
+          <li><i class="bi bi-check-circle-fill"></i> Manage users</li>
+          <li><i class="bi bi-check-circle-fill"></i> Monitor workflow</li>
+        </ul>
+        <div class="role-footer">
+          <span class="role-badge">Token Required</span>
+        </div>
+      </div>
+      
+      <div class="role-card super-admin">
+        <div class="role-header">
+          <div class="role-icon"><i class="bi bi-key-fill"></i></div>
+          <h3>Super Admin</h3>
+        </div>
+        <ul class="role-permissions">
+          <li><i class="bi bi-check-circle-fill"></i> Full platform access</li>
+          <li><i class="bi bi-check-circle-fill"></i> Generate access tokens</li>
+          <li><i class="bi bi-check-circle-fill"></i> Manage all users</li>
+          <li><i class="bi bi-check-circle-fill"></i> Register colleges</li>
+          <li><i class="bi bi-check-circle-fill"></i> System monitoring</li>
+        </ul>
+        <div class="role-footer">
+          <span class="role-badge">Admin Created</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW SECTION -->
+<section id="workflow" class="workflow-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Workflow</span>
+      <h2>How It Works</h2>
+      <p>From complaint submission to resolution - every step is tracked</p>
+    </div>
+    
+    <div class="workflow-timeline">
+      <div class="workflow-step" *ngFor="let step of workflowSteps; let i = index">
+        <div class="step-number">{{ i + 1 }}</div>
+        <div class="step-content">
+          <div class="step-icon">{{ step.icon }}</div>
+          <h4>{{ step.title }}</h4>
+          <p>{{ step.description }}</p>
+        </div>
+        <div class="step-connector" *ngIf="i < workflowSteps.length - 1"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS SECTION -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Complaint Submission</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">Real-Time</div>
+        <div class="stat-label">Status Updates</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Transparent Process</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number"><i class="bi bi-lock-fill"></i></div>
+        <div class="stat-label">Secure Access</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content">
+      <h2>Ready to Get Started?</h2>
+      <p>Join thousands of students and faculty using StudGuard</p>
+      <div class="cta-buttons" *ngIf="!isLoggedIn; else loggedInCTA">
+        <a routerLink="/login" class="btn-primary">Login Now</a>
+        <a routerLink="/register" class="btn-secondary">Create Account</a>
+      </div>
+      <ng-template #loggedInCTA>
+        <a routerLink="/dashboard" class="btn-primary">Go to Dashboard</a>
+      </ng-template>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h3><i class="bi bi-shield-fill-check"></i> StudGuard</h3>
+        <p>Student Grievance Management System</p>
+        <div class="footer-social">
+          <a href="#" aria-label="GitHub"><i class="bi bi-github"></i></a>
+          <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a routerLink="/login">Login</a></li>
+          <li><a routerLink="/register">Register</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#roles">Roles</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-links">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">Support</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <ul>
+          <li><i class="bi bi-envelope-fill"></i> <a href="mailto:support@studguard.com">support&#64;studguard.com</a></li>
+          <li><i class="bi bi-telephone-fill"></i> +91 8826552756</li>
+          <li><i class="bi bi-geo-alt-fill"></i> College Platform</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; {{ currentYear }} StudGuard. All rights reserved.</p>
+      <p>Built with <i class="bi bi-heart-fill"></i> for educational institutions</p>
+    </div>
+  </div>
+</footer>
