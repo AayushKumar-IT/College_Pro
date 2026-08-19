@@ -43,6 +43,10 @@ export interface User {
   departmentId: number | null;
 
   phone: string;
+
+  designation?: string;
+
+  employeeId?: string;
 }
 
 @Injectable({

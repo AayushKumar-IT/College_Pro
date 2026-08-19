@@ -497,6 +497,8 @@ public class ComplaintController {
             m.put("email", f.getEmail());
             m.put("department", f.getDepartment());
             m.put("collegeName", f.getCollegeName());
+            m.put("designation", f.getDesignation());
+            m.put("employeeId", f.getEmployeeId());
             return m;
         }).collect(java.util.stream.Collectors.toList());
 

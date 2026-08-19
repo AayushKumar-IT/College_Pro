@@ -21,7 +21,7 @@ public class CollegeController {
     
     @GetMapping
     public ResponseEntity<List<College>> getAllColleges() {
-        return ResponseEntity.ok(collegeRepository.findAll());
+        return ResponseEntity.ok(collegeRepository.findByIsActiveTrue());
     }
     
     @GetMapping("/{id}")
@@ -62,16 +62,26 @@ public class CollegeController {
     }
 
     private void seedDefaultDepartments() {
+        // 18 common departments as specified in the project requirements
         String[][] defaults = {
-            {"Computer Science & Engineering", "CSE"},
+            {"B.Tech (Computer Science - Design)", "BTECH-CSD"},
+            {"B.Tech (Computer Science - Artificial Intelligence)", "BTECH-CSAI"},
+            {"B.Tech (Computer Science - Data Science)", "BTECH-CSDS"},
+            {"B.Tech (Artificial Intelligence & Data Science)", "BTECH-AIDS"},
+            {"Artificial Intelligence And Machine Learning", "AIML"},
+            {"Internet Of Things (IoT)", "IOT"},
             {"Information Technology", "IT"},
-            {"Electronics & Communication", "ECE"},
-            {"Electrical & Electronics", "EEE"},
-            {"Mechanical Engineering", "MECH"},
+            {"Computer Science & Engineering (CSE)", "CSE"},
+            {"B.Tech (CSE - Cyber Security)", "BTECH-CS-CYBER"},
+            {"Applied Sciences", "APPLIED-SCI"},
+            {"Master of Computer Applications (MCA)", "MCA"},
+            {"Master of Business Administration (MBA)", "MBA"},
+            {"Master of Technology (M.Tech)", "MTECH"},
+            {"Electronics & Communication Engineering", "ECE"},
             {"Civil Engineering", "CIVIL"},
-            {"Hostel & Campus Facilities", "HOSTEL"},
-            {"Administration & Accounts", "ADMIN"},
-            {"Library & Student Affairs", "LIBRARY"}
+            {"Mechanical Engineering", "MECH"},
+            {"Electrical Engineering", "EE"},
+            {"B.Tech (Lateral Entry- Second Year)", "BTECH-LE"}
         };
         for (String[] dept : defaults) {
             if (!departmentRepository.existsByCode(dept[1])) {
@@ -112,6 +122,13 @@ public class CollegeController {
     }
 
     String name = department.getName().trim();
+
+    // Check for duplicate name (case-insensitive)
+    boolean nameExists = departmentRepository.findAll().stream()
+        .anyMatch(d -> d.getName().equalsIgnoreCase(name));
+    if (nameExists) {
+        return ResponseEntity.status(409).build();
+    }
 
     // Generate a code from the department name
     String code = name

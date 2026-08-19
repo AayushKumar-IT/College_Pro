@@ -156,6 +156,16 @@ public class AuthController {
             user.getPhone()
         );
 
+        response.put(
+            "designation",
+            user.getDesignation()
+        );
+
+        response.put(
+            "employeeId",
+            user.getEmployeeId()
+        );
+
         return ResponseEntity.ok(
             response
         );
@@ -554,6 +564,27 @@ public class AuthController {
                 );
         }
 
+        /*
+         * Faculty requires Employee ID and Designation.
+         */
+        if (role == User.Role.FACULTY) {
+
+            if (request.getEmployeeId() == null || request.getEmployeeId().trim().isEmpty()) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Employee/Faculty ID is required", "field", "employeeId"));
+            }
+
+            if (userRepository.existsByEmployeeId(request.getEmployeeId().trim())) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Employee ID already registered", "field", "employeeId"));
+            }
+
+            if (request.getDesignation() == null || request.getDesignation().trim().isEmpty()) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Designation is required", "field", "designation"));
+            }
+        }
+
 
 
         // =====================================================
@@ -797,6 +828,19 @@ public class AuthController {
         user.setPhone(
             request.getPhone()
         );
+
+
+        /*
+         * Employee ID and Designation — stored for FACULTY only.
+         */
+        if (role == User.Role.FACULTY) {
+            user.setEmployeeId(
+                request.getEmployeeId() != null ? request.getEmployeeId().trim() : null
+            );
+            user.setDesignation(
+                request.getDesignation() != null ? request.getDesignation().trim() : null
+            );
+        }
 
 
         user.setIsActive(true);
@@ -1089,5 +1133,17 @@ public class AuthController {
          * COLLEGE_ADMIN
          */
         private String token;
+
+        /*
+         * Employee/Faculty ID — required for FACULTY.
+         * Example: FAC-102, EXAM-021
+         */
+        private String employeeId;
+
+        /*
+         * Designation — free text, required for FACULTY.
+         * Example: Assistant Professor, Hostel Warden
+         */
+        private String designation;
     }
 }

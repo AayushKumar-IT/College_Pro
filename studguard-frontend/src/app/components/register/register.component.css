@@ -173,3 +173,43 @@ button:disabled {
 .register-card::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
 }
+
+/* Inline add-department */
+.add-dept-inline {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.add-dept-inline input {
+  flex: 1;
+  min-width: 180px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.btn-add-dept {
+  padding: 8px 16px;
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.btn-add-dept:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Hint text below designation */
+.field-hint {
+  display: block;
+  margin-top: 4px;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.5;
+}

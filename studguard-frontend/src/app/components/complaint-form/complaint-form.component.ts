@@ -22,13 +22,19 @@ departmentError = '';
 
 categories = [
   'Academic',
-  'Hostel',
+  'Examination & Results',
+  'Hostel & Accommodation',
   'Library',
-  'Examination',
-  'Fee Concerns',
-  'Technical',
-  'Placement',
-  'Infrastructure'
+  'Fees & Finance',
+  'Infrastructure & Facilities',
+  'IT & Technical Support',
+  'Placement & Internship',
+  'Transport',
+  'Canteen & Food Services',
+  'Student Services & Administration',
+  'Safety & Security',
+  'Ragging & Harassment',
+  'Other / General'
 ];
 
 priorities = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'];

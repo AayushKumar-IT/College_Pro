@@ -122,6 +122,22 @@ public class User {
     @Column(name = "department_id")
     private Long departmentId;
 
+    /*
+     * Employee / Faculty ID.
+     * Required for FACULTY registration.
+     * Example: FAC-102, EXAM-021
+     */
+    @Column(name = "employee_id", length = 50, unique = true)
+    private String employeeId;
+
+    /*
+     * Designation of the faculty/staff member.
+     * Free-text field — not a fixed enum.
+     * Examples: Assistant Professor, Hostel Warden, Librarian
+     */
+    @Column(name = "designation", length = 150)
+    private String designation;
+
 
     @Column(length = 20)
     private String phone;
