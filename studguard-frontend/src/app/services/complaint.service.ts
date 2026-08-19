@@ -5,8 +5,11 @@ import { Observable } from 'rxjs';
 export interface Complaint {
   id?: number;
   studentId?: number;
-  collegeId?: number;
+  studentName?: string;
+  collegeId?: number | null;
+  collegeName?: string;
   departmentId?: number | null;
+  departmentName?: string;
   category: string;
   subject: string;
   description: string;
@@ -79,5 +82,13 @@ export class ComplaintService {
 
   getStats(): Observable<any> {
     return this.http.get(`${this.apiUrl}/stats`);
+  }
+
+  getFacultyForAdmin(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/faculty`);
+  }
+
+  assignComplaint(id: number, facultyId: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${id}/assign`, { facultyId });
   }
 }

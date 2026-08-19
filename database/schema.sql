@@ -1,4 +1,4 @@
-﻿-- ============================================================
+-- ============================================================
 -- STUDGUARD DATABASE SCHEMA - MySQL Version
 -- ============================================================
 
@@ -64,8 +64,11 @@ CREATE TABLE departments (
 CREATE TABLE complaints (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     student_id BIGINT NOT NULL,
-    college_id BIGINT NOT NULL,
+    student_name VARCHAR(100),
+    college_id BIGINT,
+    college_name VARCHAR(200),
     department_id BIGINT,
+    department_name VARCHAR(150),
     category VARCHAR(50) NOT NULL,
     subject VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,
@@ -81,7 +84,7 @@ CREATE TABLE complaints (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (college_id) REFERENCES colleges(id) ON DELETE CASCADE,
+    FOREIGN KEY (college_id) REFERENCES colleges(id) ON DELETE SET NULL,
     FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE SET NULL,
     FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (assigned_by) REFERENCES users(id) ON DELETE SET NULL

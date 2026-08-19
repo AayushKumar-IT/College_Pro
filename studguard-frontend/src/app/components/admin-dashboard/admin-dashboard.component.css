@@ -9,11 +9,30 @@
   padding: 20px;
 }
 
-.content h2 {
-  color: #2c3e50;
+/* Page header with college name */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   margin-bottom: 30px;
+  flex-wrap: wrap;
 }
 
+.page-header h2 {
+  margin: 0;
+  color: #2c3e50;
+}
+
+.college-badge {
+  background: #6c5ce7;
+  color: white;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Stats */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -29,28 +48,21 @@
   box-shadow: 0 2px 10px rgba(0,0,0,0.05);
 }
 
-.stat-card h3 {
-  margin: 0;
-  font-size: 28px;
-  color: #2c3e50;
-}
+.stat-card h3 { margin: 0; font-size: 28px; color: #2c3e50; }
+.stat-card p  { margin: 5px 0 0; color: #666; font-size: 14px; }
 
-.stat-card p {
-  margin: 5px 0 0;
-  color: #666;
-  font-size: 14px;
-}
+.stat-card.pending    { border-top: 4px solid #f39c12; }
+.stat-card.assigned   { border-top: 4px solid #9b59b6; }
+.stat-card.in-progress{ border-top: 4px solid #e67e22; }
+.stat-card.resolved   { border-top: 4px solid #2ecc71; }
+.stat-card.rejected   { border-top: 4px solid #e74c3c; }
 
-.stat-card.pending { border-top: 4px solid #f39c12; }
-.stat-card.assigned { border-top: 4px solid #9b59b6; }
-.stat-card.in-progress { border-top: 4px solid #e67e22; }
-.stat-card.resolved { border-top: 4px solid #2ecc71; }
-.stat-card.rejected { border-top: 4px solid #e74c3c; }
-
+/* Section layout */
 .admin-sections {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 30px;
+  gap: 24px;
+  margin-bottom: 30px;
 }
 
 .section {
@@ -61,47 +73,573 @@
 }
 
 .section h3 {
-  margin: 0 0 15px 0;
+  margin: 0 0 16px 0;
   color: #2c3e50;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
-.complaint-item, .college-item {
+.college-sub {
+  color: #6c5ce7;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.complaints-section {
+  grid-column: span 1;
+}
+
+/* Complaint item */
+.complaint-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 10px;
+}
+
+.complaint-item:last-child { border-bottom: none; }
+
+.complaint-info { flex: 1; }
+
+.complaint-subject {
+  font-weight: 600;
+  color: #2c3e50;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.complaint-meta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.dept-tag {
+  background: #f0f0f0;
+  color: #555;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.assigned-info {
+  font-size: 12px;
+  color: #6c5ce7;
+  margin-top: 2px;
+}
+
+.complaint-actions { flex-shrink: 0; }
+
+.btn-assign {
+  padding: 6px 14px;
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn-assign:hover { background: #5a4fcf; }
+.btn-reassign { background: #0984e3; }
+.btn-reassign:hover { background: #0773c5; }
+
+/* Status badges */
+.status-badge {
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-submitted    { background: #e3f2fd; color: #1565c0; }
+.status-under_review { background: #fff8e1; color: #f57f17; }
+.status-pending      { background: #ffeaa7; color: #d68910; }
+.status-assigned     { background: #81ecec; color: #00838f; }
+.status-in_progress  { background: #74b9ff; color: #0984e3; }
+.status-resolved     { background: #55efc4; color: #00897b; }
+.status-closed       { background: #dfe6e9; color: #2d3436; }
+.status-rejected     { background: #fab1a0; color: #d63031; }
+
+/* Faculty list */
+.faculty-section { grid-column: span 1; }
+
+.faculty-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.faculty-item:last-child { border-bottom: none; }
+
+.faculty-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #6c5ce7;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.faculty-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.faculty-info strong { color: #2c3e50; font-size: 14px; }
+
+.faculty-dept {
+  font-size: 12px;
+  color: #6c5ce7;
+  background: #f0eeff;
+  padding: 1px 8px;
+  border-radius: 8px;
+  display: inline-block;
+  width: fit-content;
+}
+
+.faculty-email { font-size: 11px; color: #999; }
+
+.empty-state { color: #aaa; font-size: 14px; text-align: center; padding: 20px 0; }
+
+/* College items */
+.college-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
   border-bottom: 1px solid #f0f0f0;
 }
+.college-item:last-child { border-bottom: none; }
+.college-item strong { color: #2c3e50; }
+.college-item span { color: #666; font-size: 14px; }
 
-.complaint-item:last-child, .college-item:last-child {
-  border-bottom: none;
+/* Modal overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
 }
 
-.status-badge {
-  padding: 3px 12px;
+.modal-card {
+  background: white;
   border-radius: 12px;
-  font-size: 12px;
+  padding: 28px 32px;
+  width: 420px;
+  max-width: 95vw;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+}
+
+.modal-card h3 { margin: 0 0 6px 0; color: #2c3e50; }
+.modal-sub { color: #666; font-size: 14px; margin: 0 0 18px 0; }
+
+.faculty-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 14px;
+  background: white;
+}
+
+.assign-empty { color: #e74c3c; font-size: 14px; margin-bottom: 14px; }
+.assign-error { color: #e74c3c; font-size: 13px; margin-bottom: 10px; }
+.assign-success { color: #2ecc71; font-size: 13px; margin-bottom: 10px; font-weight: 500; }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.btn-primary {
+  padding: 9px 20px;
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
   font-weight: 500;
 }
 
-.status-pending { background: #ffeaa7; color: #d68910; }
-.status-assigned { background: #81ecec; color: #00b894; }
-.status-in-progress { background: #74b9ff; color: #0984e3; }
-.status-resolved { background: #55efc4; color: #00b894; }
-.status-closed { background: #dfe6e9; color: #2d3436; }
-.status-rejected { background: #fab1a0; color: #d63031; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.college-item strong {
-  color: #2c3e50;
-}
-
-.college-item span {
-  color: #666;
+.btn-secondary {
+  padding: 9px 20px;
+  background: #f0f0f0;
+  color: #333;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
   font-size: 14px;
 }
 
 @media (max-width: 768px) {
-  .admin-sections {
-    grid-template-columns: 1fr;
-  }
+  .admin-sections { grid-template-columns: 1fr; }
+  .complaints-section, .faculty-section { grid-column: span 1; }
 }
+
+/* ── Token Management ── */
+.token-section {
+  margin-top: 30px;
+  background: white;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.token-section h3 {
+  margin: 0 0 6px 0;
+  color: #2c3e50;
+  font-size: 18px;
+}
+
+.token-desc {
+  color: #666;
+  font-size: 14px;
+  margin: 0 0 20px 0;
+}
+
+.token-generate-card,
+.token-list-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.token-generate-card h4,
+.token-list-card h4 {
+  margin: 0 0 14px 0;
+  color: #2c3e50;
+  font-size: 15px;
+}
+
+.token-form-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.token-form-row .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.token-form-row .form-group label {
+  font-size: 13px;
+  color: #555;
+  font-weight: 500;
+}
+
+.token-form-row select,
+.token-form-row input[type="number"] {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  background: white;
+}
+
+.btn-generate {
+  padding: 9px 20px;
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn-generate:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.token-success-box {
+  margin-top: 16px;
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  border-radius: 6px;
+  padding: 12px 16px;
+}
+
+.token-success-box p {
+  margin: 0 0 8px 0;
+  color: #155724;
+  font-size: 14px;
+}
+
+.token-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-radius: 6px;
+  padding: 8px 12px;
+  border: 1px solid #c3e6cb;
+}
+
+.token-display code {
+  font-family: monospace;
+  font-size: 14px;
+  color: #2c3e50;
+  letter-spacing: 0.5px;
+  flex: 1;
+  word-break: break-all;
+}
+
+.token-error {
+  margin-top: 12px;
+  color: #d63031;
+  font-size: 14px;
+  background: #ffeaea;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.token-empty {
+  color: #999;
+  font-size: 14px;
+  text-align: center;
+  padding: 20px;
+}
+
+.token-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.token-table th {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 2px solid #e0e0e0;
+  color: #555;
+  font-weight: 600;
+}
+
+.token-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+
+.token-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.token-cell code {
+  font-family: monospace;
+  font-size: 12px;
+  color: #2c3e50;
+  background: #f0f0f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.btn-copy,
+.btn-copy-sm {
+  padding: 4px 10px;
+  background: #0984e3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.btn-copy-sm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-revoke {
+  padding: 4px 12px;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.btn-revoke:hover {
+  background: #c0392b;
+}
+
+.purpose-badge {
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.purpose-admin_access { background: #d6eaff; color: #0070d2; }
+.purpose-faculty_access { background: #fff3cd; color: #856404; }
+
+.token-status-active { background: #d4edda; color: #155724; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+.token-status-used { background: #e2e3e5; color: #383d41; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+.token-status-expired { background: #ffeeba; color: #856404; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+.token-status-revoked { background: #f8d7da; color: #721c24; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+
+/* ── Token Management ── */
+.token-section {
+  margin-top: 10px;
+  background: white;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.token-section h3 { margin: 0 0 6px 0; color: #2c3e50; font-size: 18px; }
+.token-desc { color: #666; font-size: 14px; margin: 0 0 20px 0; }
+
+.token-generate-card, .token-list-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.token-generate-card h4, .token-list-card h4 {
+  margin: 0 0 14px 0;
+  color: #2c3e50;
+  font-size: 15px;
+}
+
+.token-form-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.token-form-row .form-group { display: flex; flex-direction: column; gap: 4px; }
+.token-form-row .form-group label { font-size: 13px; color: #555; font-weight: 500; }
+
+.token-form-row select,
+.token-form-row input[type="number"] {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  background: white;
+}
+
+.btn-generate {
+  padding: 9px 20px;
+  background: #6c5ce7;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn-generate:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.token-success-box {
+  margin-top: 16px;
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  border-radius: 6px;
+  padding: 12px 16px;
+}
+
+.token-success-box p { margin: 0 0 8px 0; color: #155724; font-size: 14px; }
+
+.token-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-radius: 6px;
+  padding: 8px 12px;
+  border: 1px solid #c3e6cb;
+}
+
+.token-display code {
+  font-family: monospace;
+  font-size: 14px;
+  color: #2c3e50;
+  flex: 1;
+  word-break: break-all;
+}
+
+.token-error {
+  margin-top: 12px;
+  color: #d63031;
+  font-size: 14px;
+  background: #ffeaea;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.token-empty { color: #999; font-size: 14px; text-align: center; padding: 20px; }
+
+.token-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.token-table th { text-align: left; padding: 8px 10px; border-bottom: 2px solid #e0e0e0; color: #555; font-weight: 600; }
+.token-table td { padding: 10px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+
+.token-cell { display: flex; align-items: center; gap: 8px; }
+.token-cell code {
+  font-family: monospace; font-size: 12px; color: #2c3e50;
+  background: #f0f0f0; padding: 2px 6px; border-radius: 4px;
+}
+
+.btn-copy, .btn-copy-sm {
+  padding: 4px 10px; background: #0984e3; color: white;
+  border: none; border-radius: 4px; cursor: pointer; font-size: 12px;
+}
+
+.btn-copy-sm:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-revoke {
+  padding: 4px 12px; background: #e74c3c; color: white;
+  border: none; border-radius: 4px; cursor: pointer; font-size: 12px;
+}
+
+.btn-revoke:hover { background: #c0392b; }
+
+.purpose-badge { padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 500; }
+.purpose-admin_access { background: #d6eaff; color: #0070d2; }
+.purpose-faculty_access { background: #fff3cd; color: #856404; }
+
+.token-status-active  { background: #d4edda; color: #155724; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+.token-status-used    { background: #e2e3e5; color: #383d41; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+.token-status-expired { background: #ffeeba; color: #856404; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+.token-status-revoked { background: #f8d7da; color: #721c24; padding: 2px 10px; border-radius: 10px; font-size: 12px; }

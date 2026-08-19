@@ -9,7 +9,10 @@ import java.util.Optional;
 
 @Repository
 public interface DepartmentRepository extends JpaRepository<Department, Long> {
-    List<Department> findByCollegeId(Long collegeId);
+
+    List<Department> findByCollegeIdIsNull();
+
     Optional<Department> findByCode(String code);
+
     boolean existsByCode(String code);
 }

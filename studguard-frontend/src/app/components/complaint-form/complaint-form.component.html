@@ -19,15 +19,61 @@
         </div>
         
         <div class="form-group">
-          <label for="department">Department *</label>
-          <select id="department" formControlName="departmentId">
-            <option value="">Select Department</option>
-            <option *ngFor="let dept of departments" [value]="dept.id">{{ dept.name }}</option>
-          </select>
-          <div *ngIf="complaintForm.get('departmentId')?.invalid && complaintForm.get('departmentId')?.touched" class="error">
-            Department is required
-          </div>
-        </div>
+  <label for="department">Department *</label>
+
+  <select
+    id="department"
+    formControlName="departmentId"
+    (change)="onDepartmentChange($event)"
+  >
+    <option value="">Select Department</option>
+
+    <option
+      *ngFor="let dept of departments"
+      [value]="dept.id">
+      {{ dept.name }}
+    </option>
+
+    <option value="ADD_NEW">
+      ➕ Department not listed? Add new department
+    </option>
+  </select>
+
+  <div
+    *ngIf="complaintForm.get('departmentId')?.invalid &&
+           complaintForm.get('departmentId')?.touched"
+    class="error">
+    Department is required
+  </div>
+</div>
+
+<!-- Add Missing Department -->
+<div class="form-group" *ngIf="showAddDepartment">
+  <label for="newDepartment">
+    Department not listed?
+  </label>
+
+  <input
+    type="text"
+    id="newDepartment"
+    [(ngModel)]="newDepartmentName"
+    [ngModelOptions]="{standalone: true}"
+    placeholder="Enter department name">
+
+  <button
+    type="button"
+    class="btn-primary"
+    (click)="addMissingDepartment()"
+    [disabled]="addingDepartment">
+
+    {{ addingDepartment ? 'Adding...' : 'Add Department' }}
+
+  </button>
+
+  <div *ngIf="departmentError" class="error">
+    {{ departmentError }}
+  </div>
+</div>
         
         <div class="form-group">
           <label for="subject">Subject *</label>

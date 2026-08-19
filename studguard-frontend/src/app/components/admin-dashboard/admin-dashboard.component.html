@@ -2,8 +2,16 @@
   <app-navbar></app-navbar>
   
   <div class="content">
-    <h2>⚙️ Admin Dashboard</h2>
-    
+
+    <!-- Header with college name -->
+    <div class="page-header">
+      <h2>⚙️ Admin Dashboard</h2>
+      <div class="college-badge" *ngIf="user?.collegeName">
+        🏫 {{ user.collegeName }}
+      </div>
+    </div>
+
+    <!-- Stats -->
     <div class="stats-grid">
       <div class="stat-card">
         <h3>{{ stats.total || 0 }}</h3>
@@ -30,26 +38,181 @@
         <p>Rejected</p>
       </div>
     </div>
-    
+
+    <!-- Main sections row -->
     <div class="admin-sections">
-      <div class="section">
-        <h3>Recent Complaints</h3>
+
+      <!-- Complaints with assign button -->
+      <div class="section complaints-section">
+        <h3>📋 Complaints</h3>
         <div *ngIf="loading">Loading...</div>
-        <div *ngFor="let complaint of complaints | slice:0:5" class="complaint-item">
-          <span>{{ complaint.subject }}</span>
-          <span class="status-badge" [class]="'status-' + complaint.status.toLowerCase()">
-            {{ complaint.status }}
-          </span>
+
+        <div *ngFor="let complaint of complaints" class="complaint-item">
+          <div class="complaint-info">
+            <span class="complaint-subject">{{ complaint.subject }}</span>
+            <div class="complaint-meta">
+              <span *ngIf="complaint.departmentName" class="dept-tag">{{ complaint.departmentName }}</span>
+              <span class="status-badge" [class]="'status-' + complaint.status.toLowerCase()">
+                {{ complaint.status }}
+              </span>
+            </div>
+            <div *ngIf="complaint.assignedTo" class="assigned-info">
+              👤 Assigned to: {{ getFacultyName(complaint.assignedTo) }}
+            </div>
+          </div>
+
+          <!-- Assign button — only for college admin / super admin -->
+          <div class="complaint-actions" *ngIf="isCollegeAdmin() || isSuperAdmin()">
+            <button class="btn-assign"
+                    (click)="openAssign(complaint.id)"
+                    [class.btn-reassign]="complaint.assignedTo">
+              {{ complaint.assignedTo ? '🔄 Reassign' : '👤 Assign' }}
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="!loading && complaints.length === 0" class="empty-state">
+          No complaints yet.
         </div>
       </div>
-      
+
+      <!-- Faculty list — college admin / super admin -->
+      <div class="section faculty-section" *ngIf="isCollegeAdmin() || isSuperAdmin()">
+        <h3>👨‍🏫 Faculty Members
+          <span *ngIf="user?.collegeName" class="college-sub">— {{ user.collegeName }}</span>
+        </h3>
+        <div *ngIf="facultyLoading">Loading faculty...</div>
+        <div *ngIf="!facultyLoading && facultyList.length === 0" class="empty-state">
+          No faculty registered for this college yet.
+        </div>
+        <div *ngFor="let f of facultyList" class="faculty-item">
+          <div class="faculty-avatar">{{ f.fullName?.charAt(0) || 'F' }}</div>
+          <div class="faculty-info">
+            <strong>{{ f.fullName }}</strong>
+            <span class="faculty-dept">{{ f.department || 'No department' }}</span>
+            <span class="faculty-email">{{ f.email }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Super admin: registered colleges -->
       <div class="section" *ngIf="isSuperAdmin()">
-        <h3>Registered Colleges</h3>
+        <h3>🏫 Registered Colleges</h3>
         <div *ngFor="let college of colleges" class="college-item">
           <strong>{{ college.name }}</strong>
           <span>{{ college.code }}</span>
         </div>
       </div>
     </div>
+
+    <!-- Assign Modal Overlay -->
+    <div class="modal-overlay" *ngIf="assigningComplaintId !== null" (click)="closeAssign()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3>👤 Assign Complaint</h3>
+        <p class="modal-sub">Select a faculty member to handle this complaint.</p>
+
+        <div *ngIf="facultyList.length === 0" class="assign-empty">
+          No faculty members found for your college. Ask faculty to register first.
+        </div>
+
+        <div *ngIf="facultyList.length > 0">
+          <select class="faculty-select" [(ngModel)]="selectedFacultyId">
+            <option [ngValue]="null">-- Select Faculty --</option>
+            <option *ngFor="let f of facultyList" [ngValue]="f.id">
+              {{ f.fullName }} — {{ f.department || 'No dept' }}
+            </option>
+          </select>
+        </div>
+
+        <div *ngIf="assignError" class="assign-error">{{ assignError }}</div>
+        <div *ngIf="assignSuccess" class="assign-success">{{ assignSuccess }}</div>
+
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="closeAssign()">Cancel</button>
+          <button class="btn-primary"
+                  (click)="confirmAssign()"
+                  [disabled]="!selectedFacultyId || !!assignSuccess">
+            Confirm Assignment
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Token Management — Super Admin only -->
+    <div class="token-section" *ngIf="isSuperAdmin()">
+      <h3>🔑 Registration Token Management</h3>
+      <p class="token-desc">Generate tokens for College Admin or Faculty registration. Without a valid token, no one can register as those roles.</p>
+
+      <div class="token-generate-card">
+        <h4>Generate New Token</h4>
+        <div class="token-form-row">
+          <div class="form-group">
+            <label>Role</label>
+            <select [(ngModel)]="newTokenPurpose">
+              <option value="ADMIN_ACCESS">College Admin</option>
+              <option value="FACULTY_ACCESS">Faculty</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Expires In (hours)</label>
+            <input type="number" [(ngModel)]="newTokenExpiryHours" min="1" max="720">
+          </div>
+          <button class="btn-generate" (click)="generateToken()" [disabled]="generatingToken">
+            {{ generatingToken ? 'Generating...' : '+ Generate Token' }}
+          </button>
+        </div>
+
+        <div *ngIf="tokenSuccess" class="token-success-box">
+          <p>{{ tokenSuccess }}</p>
+          <div class="token-display">
+            <code>{{ newlyGeneratedToken }}</code>
+            <button class="btn-copy" (click)="copyToken(newlyGeneratedToken, -1)">📋 Copy</button>
+          </div>
+        </div>
+        <div *ngIf="tokenError" class="token-error">{{ tokenError }}</div>
+      </div>
+
+      <div class="token-list-card">
+        <h4>All Tokens</h4>
+        <div *ngIf="tokensLoading">Loading tokens...</div>
+        <div *ngIf="!tokensLoading && tokens.length === 0" class="token-empty">No tokens generated yet.</div>
+        <table *ngIf="!tokensLoading && tokens.length > 0" class="token-table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Purpose</th>
+              <th>Status</th>
+              <th>Expires At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of tokens">
+              <td class="token-cell">
+                <code>{{ t.token }}</code>
+                <button class="btn-copy-sm" (click)="copyToken(t.token, t.id)" [disabled]="t.status !== 'ACTIVE'">
+                  {{ copiedTokenId === t.id ? '✓ Copied' : '📋' }}
+                </button>
+              </td>
+              <td>
+                <span class="purpose-badge" [class]="'purpose-' + t.purpose.toLowerCase()">
+                  {{ purposeLabel(t.purpose) }}
+                </span>
+              </td>
+              <td>
+                <span [class]="'token-status-' + t.status.toLowerCase()">{{ t.status }}</span>
+              </td>
+              <td>{{ t.expiresAt | date:'dd MMM yyyy, HH:mm' }}</td>
+              <td>
+                <button class="btn-revoke" (click)="revokeToken(t.id)" *ngIf="t.status === 'ACTIVE'">
+                  Revoke
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 </div>

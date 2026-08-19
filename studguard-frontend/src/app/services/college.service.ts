@@ -15,7 +15,7 @@ export interface Department {
   id: number;
   name: string;
   code: string;
-  collegeId: number;
+  collegeId: number|null;
 }
 
 @Injectable({
@@ -35,10 +35,20 @@ export class CollegeService {
     return this.http.get<any>(`${this.apiUrl}/${id}`);
   }
 
-  getDepartments(collegeId: number): Observable<Department[]> {
-    return this.http.get<Department[]>(
-      `${this.apiUrl}/${collegeId}/departments`
-    );
+  getDepartments(collegeId?: number | string | null): Observable<Department[]> {
+    if (collegeId && !isNaN(Number(collegeId))) {
+      return this.http.get<Department[]>(`${this.apiUrl}/${collegeId}/departments`);
+    }
+    return this.http.get<Department[]>(`${this.apiUrl}/departments`);
+  }
+
+  addMissingDepartment(name: string): Observable<Department> {
+  return this.http.post<Department>(
+    `${this.apiUrl}/departments/add-missing`,
+    {
+      name: name
+    }
+  );
   }
 
   createCollege(college: College): Observable<any> {

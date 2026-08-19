@@ -8,39 +8,78 @@ import { AuthService } from '../../services/auth.service';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  username = '';
+
+  collegeId = '';
+
   password = '';
+
   error = '';
+
   loading = false;
+
 
   constructor(
     private authService: AuthService,
     private router: Router
   ) {
+
     if (this.authService.isLoggedIn()) {
-      this.router.navigate(['/dashboard']);
+
+      this.router.navigate([
+        '/dashboard'
+      ]);
+
     }
   }
 
-  onSubmit() {
-    if (!this.username || !this.password) {
-      this.error = 'Please fill in all fields';
+
+  onSubmit(): void {
+
+    if (
+      !this.collegeId ||
+      !this.password
+    ) {
+
+      this.error =
+        'Please fill in all fields';
+
       return;
     }
 
+
     this.loading = true;
+
     this.error = '';
 
-    this.authService.login(this.username, this.password)
+
+    this.authService
+      .login(
+        this.collegeId.trim(),
+        this.password
+      )
       .subscribe({
-        next: () => {
+
+        next: (res: any) => {
+
           this.loading = false;
-          this.router.navigate(['/dashboard']);
+
+          if (res && (res.role === 'SUPER_ADMIN' || res.role === 'COLLEGE_ADMIN')) {
+            this.router.navigate(['/admin']);
+          } else {
+            this.router.navigate(['/dashboard']);
+          }
+
         },
-        error: () => {
+
+        error: (err: any) => {
+
           this.loading = false;
-          this.error = 'Invalid username or password';
+
+          this.error =
+            err.error?.error || 'Invalid College ID / Email or password';
+
         }
+
       });
   }
 }

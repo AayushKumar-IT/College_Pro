@@ -22,6 +22,8 @@
       
       <div class="detail-meta">
         <span>📂 Category: {{ complaint.category }}</span>
+        <span *ngIf="complaint.departmentName">🏢 Department: {{ complaint.departmentName }}</span>
+        <span *ngIf="complaint.collegeName">🏫 College: {{ complaint.collegeName }}</span>
         <span>🆔 ID: #{{ complaint.id }}</span>
         <span>🕐 Created: {{ getTimeAgo(complaint.createdAt || '') }}</span>
       </div>

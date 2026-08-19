@@ -1,47 +1,93 @@
 <div class="login-container">
+
   <div class="login-card">
+
     <div class="login-header">
+
       <h1>🛡️ StudGuard</h1>
+
       <p>Student Grievance System</p>
-      <p style="font-size: 12px; color: #888;">Multi-College Digital Platform</p>
+
+      <p style="font-size: 12px; color: #888;">
+        Multi-College Digital Platform
+      </p>
+
     </div>
-    
+
+
     <form (ngSubmit)="onSubmit()">
+
       <div class="form-group">
-        <label for="username">Username</label>
-        <input 
-          type="text" 
-          id="username" 
-          [(ngModel)]="username" 
-          name="username"
-          placeholder="Enter your username"
+
+        <label for="collegeId">
+          College ID or Email
+        </label>
+
+        <input
+          type="text"
+          id="collegeId"
+          [(ngModel)]="collegeId"
+          name="collegeId"
+          placeholder="Enter your College ID or Email"
           required>
+
       </div>
-      
+
+
       <div class="form-group">
-        <label for="password">Password</label>
-        <input 
-          type="password" 
-          id="password" 
-          [(ngModel)]="password" 
+
+        <label for="password">
+          Password
+        </label>
+
+        <input
+          type="password"
+          id="password"
+          [(ngModel)]="password"
           name="password"
           placeholder="Enter your password"
           required>
+
       </div>
-      
-      <div *ngIf="error" class="error-message">
+
+
+      <div
+        *ngIf="error"
+        class="error-message">
+
         {{ error }}
+
       </div>
-      
-      <button type="submit" [disabled]="loading">
+
+
+      <button
+        type="submit"
+        [disabled]="loading">
+
         {{ loading ? 'Logging in...' : 'Login' }}
+
       </button>
+
     </form>
-    
+
+
     <div class="login-footer">
-      <p>Don't have an account? <a routerLink="/register">Register here</a></p>
+
+      <p>
+        Don't have an account?
+        <a routerLink="/register">
+          Register here
+        </a>
+      </p>
+
       <hr>
-      <p style="font-size: 12px; color: #999;">First user should register as SUPER_ADMIN</p>
+
+      <p style="font-size: 12px; color: #999;">
+        Login using your College ID (Student/Faculty/Admin) or Email (Super Admin)
+      </p>
+
     </div>
+
   </div>
+
 </div>

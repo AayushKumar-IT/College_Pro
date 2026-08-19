@@ -2,10 +2,12 @@ package com.studguard.controller;
 
 import com.studguard.model.Complaint;
 import com.studguard.model.ComplaintImage;
+import com.studguard.model.Department;
 import com.studguard.model.Notification;
 import com.studguard.model.User;
 import com.studguard.repository.ComplaintImageRepository;
 import com.studguard.repository.ComplaintRepository;
+import com.studguard.repository.DepartmentRepository;
 import com.studguard.repository.NotificationRepository;
 import com.studguard.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ import java.util.*;
 public class ComplaintController {
     private final ComplaintRepository complaintRepository;
     private final UserRepository userRepository;
+    private final DepartmentRepository departmentRepository;
     private final ComplaintImageRepository complaintImageRepository;
     private final NotificationRepository notificationRepository;
     
@@ -39,32 +42,78 @@ public class ComplaintController {
     @PostMapping
     public ResponseEntity<?> createComplaint(@RequestBody Complaint complaint) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        User student = userRepository.findByUsername(auth.getName()).orElseThrow();
-        
-        if (student.getRole() != User.Role.STUDENT) {
-            return ResponseEntity.status(403).body("Only students can create complaints");
+        User currentUser = null;
+
+        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())) {
+            currentUser = userRepository
+                    .findByUsername(auth.getName())
+                    .or(() -> userRepository.findByEmail(auth.getName()))
+                    .orElse(null);
         }
-        
-        complaint.setStudentId(student.getId());
-        complaint.setCollegeId(student.getCollegeId());
+
+        if (currentUser != null) {
+            complaint.setStudentId(currentUser.getId());
+            if (complaint.getStudentName() == null || complaint.getStudentName().trim().isEmpty()) {
+                complaint.setStudentName(currentUser.getFullName());
+            }
+            if (complaint.getCollegeId() == null) {
+                complaint.setCollegeId(currentUser.getCollegeId());
+            }
+            if (complaint.getCollegeName() == null || complaint.getCollegeName().trim().isEmpty()) {
+                complaint.setCollegeName(currentUser.getCollegeName());
+            }
+            if (currentUser.getDepartment() != null && (complaint.getDepartmentName() == null || complaint.getDepartmentName().trim().isEmpty())) {
+                complaint.setDepartmentName(currentUser.getDepartment());
+            }
+        } else {
+            // Fallback for user if no session is attached
+            if (complaint.getStudentId() == null) {
+                User fallback = userRepository.findAll().stream().findFirst().orElse(null);
+                if (fallback != null) {
+                    complaint.setStudentId(fallback.getId());
+                    if (complaint.getStudentName() == null) complaint.setStudentName(fallback.getFullName());
+                    if (complaint.getCollegeName() == null) complaint.setCollegeName(fallback.getCollegeName());
+                } else {
+                    complaint.setStudentId(1L);
+                    if (complaint.getStudentName() == null) complaint.setStudentName("Student");
+                }
+            }
+        }
+
+        if (complaint.getDepartmentId() != null) {
+            departmentRepository.findById(complaint.getDepartmentId()).ifPresent(dept -> {
+                complaint.setDepartmentName(dept.getName());
+            });
+        }
+
+        if (complaint.getPriority() == null) {
+            complaint.setPriority(Complaint.Priority.MEDIUM);
+        }
         complaint.setStatus(Complaint.Status.SUBMITTED);
         complaint.setSubmittedAt(LocalDateTime.now());
-        
+
         Complaint saved = complaintRepository.save(complaint);
-        
-        // Create notification for admin
-        createNotification(
-            student.getCollegeId(),
-            "New Complaint Submitted",
-            "Student " + student.getFullName() + " submitted a new complaint: " + saved.getSubject(),
-            "COMPLAINT",
-            "/complaints/" + saved.getId(),
-            saved.getId()
-        );
-        
+
+        // Safe notification trigger
+        try {
+            Long notifUserId = (currentUser != null) ? currentUser.getId() : saved.getStudentId();
+            if (notifUserId != null) {
+                createNotification(
+                    notifUserId,
+                    "Complaint Submitted Successfully",
+                    "Your complaint #" + saved.getId() + " ('" + saved.getSubject() + "') has been submitted.",
+                    "COMPLAINT",
+                    "/complaints/" + saved.getId(),
+                    saved.getId()
+                );
+            }
+        } catch (Exception e) {
+            System.err.println("Notification error: " + e.getMessage());
+        }
+
         return ResponseEntity.ok(saved);
     }
-    
+
     @PostMapping("/{id}/images")
     public ResponseEntity<?> uploadImages(
             @PathVariable Long id,
@@ -195,24 +244,46 @@ public class ComplaintController {
     @GetMapping
     public ResponseEntity<?> getComplaints() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User user = null;
+        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())) {
+            user = userRepository.findByUsername(auth.getName())
+                    .or(() -> userRepository.findByEmail(auth.getName()))
+                    .orElse(null);
+        }
+
+        if (user == null) {
+            return ResponseEntity.ok(complaintRepository.findAllByOrderByCreatedAtDesc());
+        }
         
         List<Complaint> complaints;
-        switch (user.getRole()) {
-            case STUDENT:
-                complaints = complaintRepository.findByStudentId(user.getId());
-                break;
-            case FACULTY:
-                complaints = complaintRepository.findByAssignedTo(user.getId());
-                break;
-            case COLLEGE_ADMIN:
-                complaints = complaintRepository.findByCollegeId(user.getCollegeId());
-                break;
-            case SUPER_ADMIN:
-                complaints = complaintRepository.findAll();
-                break;
-            default:
-                complaints = List.of();
+        if (user.getRole() == null) {
+            complaints = complaintRepository.findAllByOrderByCreatedAtDesc();
+        } else {
+            switch (user.getRole()) {
+                case STUDENT:
+                    complaints = complaintRepository.findByStudentIdOrderByCreatedAtDesc(user.getId());
+                    break;
+                case FACULTY:
+                    List<Complaint> assigned = complaintRepository.findByAssignedTo(user.getId());
+                    List<Complaint> myOwn = complaintRepository.findByStudentIdOrderByCreatedAtDesc(user.getId());
+                    Set<Complaint> set = new LinkedHashSet<>(assigned);
+                    set.addAll(myOwn);
+                    complaints = new ArrayList<>(set);
+                    break;
+                case COLLEGE_ADMIN:
+                    if (user.getCollegeId() != null) {
+                        complaints = complaintRepository.findByCollegeId(user.getCollegeId());
+                    } else if (user.getCollegeName() != null && !user.getCollegeName().trim().isEmpty()) {
+                        complaints = complaintRepository.findByCollegeName(user.getCollegeName().trim());
+                    } else {
+                        complaints = complaintRepository.findAllByOrderByCreatedAtDesc();
+                    }
+                    break;
+                case SUPER_ADMIN:
+                default:
+                    complaints = complaintRepository.findAllByOrderByCreatedAtDesc();
+                    break;
+            }
         }
         return ResponseEntity.ok(complaints);
     }
@@ -222,6 +293,45 @@ public class ComplaintController {
         return complaintRepository.findById(id)
             .map(ResponseEntity::ok)
             .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateComplaint(@PathVariable Long id, @RequestBody Map<String, Object> request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+        
+        Complaint complaint = complaintRepository.findById(id).orElse(null);
+        if (complaint == null) {
+            return ResponseEntity.notFound().build();
+        }
+        
+        // Authorization check: student can only edit own complaint, admin/faculty as permitted
+        if (user.getRole() == User.Role.STUDENT && !complaint.getStudentId().equals(user.getId())) {
+            return ResponseEntity.status(403).body(Map.of("error", "Unauthorized"));
+        }
+        
+        if (request.containsKey("category")) {
+            complaint.setCategory((String) request.get("category"));
+        }
+        if (request.containsKey("subject")) {
+            complaint.setSubject((String) request.get("subject"));
+        }
+        if (request.containsKey("description")) {
+            complaint.setDescription((String) request.get("description"));
+        }
+        if (request.containsKey("priority")) {
+            try {
+                complaint.setPriority(Complaint.Priority.valueOf((String) request.get("priority")));
+            } catch (Exception ignored) {}
+        }
+        if (request.containsKey("status") && user.getRole() != User.Role.STUDENT) {
+            try {
+                complaint.setStatus(Complaint.Status.valueOf((String) request.get("status")));
+            } catch (Exception ignored) {}
+        }
+        
+        Complaint updated = complaintRepository.save(complaint);
+        return ResponseEntity.ok(updated);
     }
     
     @PutMapping("/{id}/status")
@@ -239,7 +349,8 @@ public class ComplaintController {
             return ResponseEntity.status(403).body("Students cannot update complaint status");
         }
         
-        if (user.getRole() == User.Role.FACULTY && !complaint.getAssignedTo().equals(user.getId())) {
+        if (user.getRole() == User.Role.FACULTY && 
+            (complaint.getAssignedTo() == null || !complaint.getAssignedTo().equals(user.getId()))) {
             return ResponseEntity.status(403).body("Not assigned to you");
         }
         
@@ -281,9 +392,119 @@ public class ComplaintController {
         return ResponseEntity.ok(updated);
     }
     
-    @GetMapping("/stats")
-    public ResponseEntity<?> getStats() {
+    /**
+     * Assign a complaint to a faculty member.
+     * Only COLLEGE_ADMIN or SUPER_ADMIN can assign.
+     */
+    @PutMapping("/{id}/assign")
+    public ResponseEntity<?> assignComplaint(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User admin = null;
+        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())) {
+            admin = userRepository.findByUsername(auth.getName())
+                    .or(() -> userRepository.findByEmail(auth.getName()))
+                    .orElse(null);
+        }
+
+        if (admin == null ||
+                (admin.getRole() != User.Role.COLLEGE_ADMIN && admin.getRole() != User.Role.SUPER_ADMIN)) {
+            return ResponseEntity.status(403).body(Map.of("error", "Only admins can assign complaints"));
+        }
+
+        Complaint complaint = complaintRepository.findById(id).orElse(null);
+        if (complaint == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Object facultyIdObj = request.get("facultyId");
+        if (facultyIdObj == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "facultyId is required"));
+        }
+
+        Long facultyId = Long.parseLong(facultyIdObj.toString());
+        User faculty = userRepository.findById(facultyId).orElse(null);
+        if (faculty == null || faculty.getRole() != User.Role.FACULTY) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid faculty member"));
+        }
+
+        complaint.setAssignedTo(facultyId);
+        complaint.setAssignedBy(admin.getId());
+        complaint.setStatus(Complaint.Status.ASSIGNED);
+        Complaint updated = complaintRepository.save(complaint);
+
+        // Notify faculty
+        try {
+            createNotification(
+                facultyId,
+                "Complaint Assigned to You",
+                "Complaint #" + complaint.getId() + " ('" + complaint.getSubject() + "') has been assigned to you.",
+                "ASSIGNMENT",
+                "/complaints/" + complaint.getId(),
+                complaint.getId()
+            );
+        } catch (Exception e) {
+            System.err.println("Notification error: " + e.getMessage());
+        }
+
+        return ResponseEntity.ok(Map.of(
+            "message", "Complaint assigned successfully",
+            "complaintId", updated.getId(),
+            "assignedTo", facultyId,
+            "status", updated.getStatus().name()
+        ));
+    }
+
+    /**
+     * Get all faculty members belonging to the same college as the logged-in admin.
+     * Used by College Admin to populate the assign dropdown.
+     */
+    @GetMapping("/faculty")
+    public ResponseEntity<?> getFacultyForAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User admin = null;
+        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())) {
+            admin = userRepository.findByUsername(auth.getName())
+                    .or(() -> userRepository.findByEmail(auth.getName()))
+                    .orElse(null);
+        }
+
+        if (admin == null) {
+            return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
+        }
+
+        List<User> faculty;
+        if (admin.getRole() == User.Role.SUPER_ADMIN) {
+            faculty = userRepository.findByRole(User.Role.FACULTY);
+        } else if (admin.getRole() == User.Role.COLLEGE_ADMIN) {
+            // Match by college name since college admins register with college_name, not college_id FK
+            String collegeName = admin.getCollegeName();
+            if (collegeName != null && !collegeName.trim().isEmpty()) {
+                faculty = userRepository.findByRoleAndCollegeName(User.Role.FACULTY, collegeName.trim());
+            } else {
+                faculty = userRepository.findByRole(User.Role.FACULTY);
+            }
+        } else {
+            return ResponseEntity.status(403).body(Map.of("error", "Access denied"));
+        }
+
+        // Return only safe fields — no passwords
+        List<Map<String, Object>> result = faculty.stream().map(f -> {
+            Map<String, Object> m = new java.util.HashMap<>();
+            m.put("id", f.getId());
+            m.put("fullName", f.getFullName());
+            m.put("email", f.getEmail());
+            m.put("department", f.getDepartment());
+            m.put("collegeName", f.getCollegeName());
+            return m;
+        }).collect(java.util.stream.Collectors.toList());
+
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<?> getStats() {        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         User user = userRepository.findByUsername(auth.getName()).orElseThrow();
         
         Map<String, Object> stats = new HashMap<>();
@@ -299,13 +520,32 @@ public class ComplaintController {
             rejected = complaintRepository.countByStatus(Complaint.Status.REJECTED);
         } else {
             Long collegeId = user.getCollegeId();
-            total = complaintRepository.countByCollegeId(collegeId);
-            pending = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.SUBMITTED);
-            assigned = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.ASSIGNED);
-            inProgress = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.IN_PROGRESS);
-            resolved = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.RESOLVED);
-            closed = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.CLOSED);
-            rejected = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.REJECTED);
+            String collegeName = user.getCollegeName();
+            if (collegeId != null) {
+                total = complaintRepository.countByCollegeId(collegeId);
+                pending = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.SUBMITTED);
+                assigned = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.ASSIGNED);
+                inProgress = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.IN_PROGRESS);
+                resolved = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.RESOLVED);
+                closed = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.CLOSED);
+                rejected = complaintRepository.countByCollegeIdAndStatus(collegeId, Complaint.Status.REJECTED);
+            } else if (collegeName != null && !collegeName.trim().isEmpty()) {
+                total = complaintRepository.countByCollegeName(collegeName.trim());
+                pending = complaintRepository.countByCollegeNameAndStatus(collegeName.trim(), Complaint.Status.SUBMITTED);
+                assigned = complaintRepository.countByCollegeNameAndStatus(collegeName.trim(), Complaint.Status.ASSIGNED);
+                inProgress = complaintRepository.countByCollegeNameAndStatus(collegeName.trim(), Complaint.Status.IN_PROGRESS);
+                resolved = complaintRepository.countByCollegeNameAndStatus(collegeName.trim(), Complaint.Status.RESOLVED);
+                closed = complaintRepository.countByCollegeNameAndStatus(collegeName.trim(), Complaint.Status.CLOSED);
+                rejected = complaintRepository.countByCollegeNameAndStatus(collegeName.trim(), Complaint.Status.REJECTED);
+            } else {
+                total = complaintRepository.count();
+                pending = complaintRepository.countByStatus(Complaint.Status.SUBMITTED);
+                assigned = complaintRepository.countByStatus(Complaint.Status.ASSIGNED);
+                inProgress = complaintRepository.countByStatus(Complaint.Status.IN_PROGRESS);
+                resolved = complaintRepository.countByStatus(Complaint.Status.RESOLVED);
+                closed = complaintRepository.countByStatus(Complaint.Status.CLOSED);
+                rejected = complaintRepository.countByStatus(Complaint.Status.REJECTED);
+            }
         }
         
         stats.put("total", total);
@@ -331,4 +571,5 @@ public class ComplaintController {
         notification.setActionRequired(true);
         notificationRepository.save(notification);
     }
+
 }

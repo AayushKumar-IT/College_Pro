@@ -38,15 +38,104 @@ public class CollegeController {
         return ResponseEntity.ok(collegeRepository.save(college));
     }
     
+    @GetMapping("/departments")
+    public ResponseEntity<List<Department>> getAllDepartments() {
+        List<Department> departments = departmentRepository.findAll();
+        if (departments.isEmpty()) {
+            // Seed common default departments if table is empty
+            seedDefaultDepartments();
+            departments = departmentRepository.findAll();
+        }
+        return ResponseEntity.ok(departments);
+    }
+    
     @GetMapping("/{collegeId}/departments")
-    public ResponseEntity<List<Department>> getDepartments(@PathVariable Long collegeId) {
-        return ResponseEntity.ok(departmentRepository.findByCollegeId(collegeId));
+    public ResponseEntity<List<Department>> getDepartments(
+        @PathVariable Long collegeId) {
+
+        List<Department> departments = departmentRepository.findByCollegeIdIsNull();
+        if (departments.isEmpty()) {
+            seedDefaultDepartments();
+            departments = departmentRepository.findByCollegeIdIsNull();
+        }
+        return ResponseEntity.ok(departments);
+    }
+
+    private void seedDefaultDepartments() {
+        String[][] defaults = {
+            {"Computer Science & Engineering", "CSE"},
+            {"Information Technology", "IT"},
+            {"Electronics & Communication", "ECE"},
+            {"Electrical & Electronics", "EEE"},
+            {"Mechanical Engineering", "MECH"},
+            {"Civil Engineering", "CIVIL"},
+            {"Hostel & Campus Facilities", "HOSTEL"},
+            {"Administration & Accounts", "ADMIN"},
+            {"Library & Student Affairs", "LIBRARY"}
+        };
+        for (String[] dept : defaults) {
+            if (!departmentRepository.existsByCode(dept[1])) {
+                Department d = new Department();
+                d.setName(dept[0]);
+                d.setCode(dept[1]);
+                d.setCollegeId(null);
+                d.setIsActive(true);
+                departmentRepository.save(d);
+            }
+        }
     }
     
     @PostMapping("/departments")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'COLLEGE_ADMIN')")
-    public ResponseEntity<Department> createDepartment(@RequestBody Department department) {
-        department.setIsActive(true);
-        return ResponseEntity.ok(departmentRepository.save(department));
+    public ResponseEntity<Department> createDepartment(
+        @RequestBody Department department) {
+
+    if (departmentRepository.existsByCode(department.getCode())) {
+        return ResponseEntity.badRequest().build();
+    }
+
+    // All departments are common to all colleges
+    department.setCollegeId(null);
+    department.setIsActive(true);
+
+    return ResponseEntity.ok(
+        departmentRepository.save(department));
+    }
+
+    @PostMapping("/departments/add-missing")
+    public ResponseEntity<Department> addMissingDepartment(
+        @RequestBody Department department) {
+
+    if (department.getName() == null ||
+            department.getName().trim().isEmpty()) {
+        return ResponseEntity.badRequest().build();
+    }
+
+    String name = department.getName().trim();
+
+    // Generate a code from the department name
+    String code = name
+            .toUpperCase()
+            .replaceAll("[^A-Z0-9]+", "-")
+            .replaceAll("^-|-$", "");
+
+    // Make sure code is unique
+    String baseCode = code;
+    int counter = 1;
+
+    while (departmentRepository.existsByCode(code)) {
+        code = baseCode + "-" + counter++;
+    }
+
+    Department newDepartment = new Department();
+
+    newDepartment.setName(name);
+    newDepartment.setCode(code);
+    newDepartment.setCollegeId(null);
+    newDepartment.setHodId(null);
+    newDepartment.setIsActive(true);
+
+    return ResponseEntity.ok(
+        departmentRepository.save(newDepartment));
     }
 }

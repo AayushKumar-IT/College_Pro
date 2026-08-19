@@ -1,5 +1,6 @@
 package com.studguard.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -42,6 +43,7 @@ public class ComplaintImage {
     @Column(name = "uploaded_at", updatable = false)
     private LocalDateTime uploadedAt;
     
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "complaint_id", insertable = false, updatable = false)
     private Complaint complaint;

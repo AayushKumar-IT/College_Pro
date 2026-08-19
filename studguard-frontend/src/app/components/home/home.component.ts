@@ -36,13 +36,13 @@ export class HomeComponent implements OnInit {
       title: 'Role-Based Access',
       description: 'Different access levels for Students, Faculty, Admins, and Super Admins',
       tag: 'Secure'
-    },
-    {
+    }
+    /*{
       icon: '📸',
       title: 'Image Upload',
       description: 'Upload up to 4 images per complaint for better context and evidence',
       tag: 'Visual'
-    },
+    }*/,
     {
       icon: '📈',
       title: 'Analytics Dashboard',

@@ -28,6 +28,7 @@
           <div class="complaint-title">
             <h3>{{ complaint.subject }}</h3>
             <span class="category-badge">{{ complaint.category }}</span>
+            <span class="category-badge" *ngIf="complaint.departmentName">{{ complaint.departmentName }}</span>
           </div>
           <div class="complaint-meta">
             <span class="status-badge" [class]="getStatusClass(complaint.status)">

@@ -1,5 +1,6 @@
 package com.studguard.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,12 +26,21 @@ public class Complaint {
     
     @Column(name = "student_id", nullable = false)
     private Long studentId;
+
+    @Column(name = "student_name", length = 100)
+    private String studentName;
     
-    @Column(name = "college_id", nullable = false)
+    @Column(name = "college_id", nullable = true)
     private Long collegeId;
+
+    @Column(name = "college_name", length = 200)
+    private String collegeName;
     
     @Column(name = "department_id")
     private Long departmentId;
+
+    @Column(name = "department_name", length = 150)
+    private String departmentName;
     
     @Column(nullable = false)
     private String category;
@@ -76,6 +86,7 @@ public class Complaint {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
+    @JsonIgnore
     @OneToMany(mappedBy = "complaint", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ComplaintImage> images = new ArrayList<>();
     
