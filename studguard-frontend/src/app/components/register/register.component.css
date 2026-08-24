@@ -213,3 +213,25 @@ button:disabled {
   font-size: 12px;
   line-height: 1.5;
 }
+
+.toast-success {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2ecc71;
+  color: white;
+  padding: 14px 32px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: 0 4px 20px rgba(46, 204, 113, 0.4);
+  z-index: 9999;
+  white-space: nowrap;
+  animation: toastSlideDown 0.3s ease;
+}
+
+@keyframes toastSlideDown {
+  from { top: -60px; opacity: 0; }
+  to   { top: 24px;  opacity: 1; }
+}

@@ -1,4 +1,10 @@
 <div class="register-container">
+
+  <!-- TOAST NOTIFICATION — fixed at top of screen -->
+  <div class="toast-success" *ngIf="success">
+    ✅ Registration successful! Redirecting to login...
+  </div>
+
   <div class="register-card">
 
     <div class="register-header">
@@ -6,11 +12,7 @@
       <p>Create your account</p>
     </div>
 
-    <div *ngIf="success" class="success-message">
-      ✅ Registration successful! Redirecting to login...
-    </div>
-
-    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" *ngIf="!success">>
 
       <!-- ROLE -->
       <div class="form-group">

@@ -10,76 +10,46 @@ import { AuthService } from '../../services/auth.service';
 export class LoginComponent {
 
   collegeId = '';
-
   password = '';
-
   error = '';
-
   loading = false;
-
+  loginSuccess = false;
 
   constructor(
     private authService: AuthService,
     private router: Router
   ) {
-
     if (this.authService.isLoggedIn()) {
-
-      this.router.navigate([
-        '/dashboard'
-      ]);
-
+      this.router.navigate(['/dashboard']);
     }
   }
 
-
   onSubmit(): void {
-
-    if (
-      !this.collegeId ||
-      !this.password
-    ) {
-
-      this.error =
-        'Please fill in all fields';
-
+    if (!this.collegeId || !this.password) {
+      this.error = 'Please fill in all fields';
       return;
     }
 
-
     this.loading = true;
-
     this.error = '';
 
+    this.authService.login(this.collegeId.trim(), this.password).subscribe({
+      next: (res: any) => {
+        this.loading = false;
+        this.loginSuccess = true;
 
-    this.authService
-      .login(
-        this.collegeId.trim(),
-        this.password
-      )
-      .subscribe({
-
-        next: (res: any) => {
-
-          this.loading = false;
-
+        setTimeout(() => {
           if (res && (res.role === 'SUPER_ADMIN' || res.role === 'COLLEGE_ADMIN')) {
             this.router.navigate(['/admin']);
           } else {
             this.router.navigate(['/dashboard']);
           }
-
-        },
-
-        error: (err: any) => {
-
-          this.loading = false;
-
-          this.error =
-            err.error?.error || 'Invalid College ID / Email or password';
-
-        }
-
-      });
+        }, 1500);
+      },
+      error: (err: any) => {
+        this.loading = false;
+        this.error = err.error?.error || 'Invalid College ID / Email or password';
+      }
+    });
   }
 }
